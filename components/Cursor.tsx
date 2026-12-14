@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useSettings } from '@/components/SettingsProvider'
-import { CURSOR_FOLLOW, DUR, gsapEase } from '@/lib/motion'
+import { CURSOR_FOLLOW, DUR, gsapEase, prefersReducedMotion } from '@/lib/motion'
 
 type CursorState = 'idle' | 'hover' | 'image'
 
@@ -27,7 +27,7 @@ export default function Cursor() {
     if (!ring) return
 
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motionOk = !prefersReducedMotion()
     if (!cursorOn || !canHover || !motionOk) {
       ring.style.display = 'none'
       return

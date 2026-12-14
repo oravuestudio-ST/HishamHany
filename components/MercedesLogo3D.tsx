@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { isWebGLAvailable } from '@/lib/webgl'
+import { prefersReducedMotion } from '@/lib/motion'
 import { acquireWebGLContext, releaseWebGLContext } from '@/lib/webgl-budget'
 
 const MODEL_URL = '/models/mercedes-logo.glb'
@@ -20,7 +21,7 @@ export default function MercedesLogo3D() {
     if (!isWebGLAvailable()) return
     if (!acquireWebGLContext()) return
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion = prefersReducedMotion()
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(

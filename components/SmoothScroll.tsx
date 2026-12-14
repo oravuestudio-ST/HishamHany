@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { registerMotion, LENIS } from '@/lib/motion'
+import { registerMotion, LENIS, prefersReducedMotion } from '@/lib/motion'
 import { useSettings } from '@/components/SettingsProvider'
 import { setLenis } from '@/lib/lenis'
 
@@ -25,7 +25,7 @@ export default function SmoothScroll({ children }: { children?: React.ReactNode 
     // Respect reduced-motion AND the user's smooth-scroll knob: skip the
     // smooth-scroll hijack and let the browser scroll natively. ScrollTrigger
     // still works off the native scroll. Re-runs when the knob flips.
-    if (!smoothScroll || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!smoothScroll || prefersReducedMotion()) {
       ScrollTrigger.refresh()
       return
     }
