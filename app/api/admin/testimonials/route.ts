@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { testimonials } from '@/drizzle/schema'
 import { requireAuth } from '@/lib/session'
 import { desc } from 'drizzle-orm'
+import { pickTestimonialFields } from './validate'
 
 export const runtime = 'nodejs'
 
@@ -33,20 +34,19 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null)
   if (!body) return NextResponse.json({ error: 'Bad request' }, { status: 400 })
 
-  const rating = Number(body.rating)
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return NextResponse.json({ error: 'rating must be 1–5' }, { status: 400 })
-  }
+  const picked = pickTestimonialFields(body, true)
+  if ('error' in picked) return NextResponse.json({ error: picked.error }, { status: 400 })
+  const f = picked.fields
 
   const [row] = await db
     .insert(testimonials)
     .values({
-      client_name: String(body.client_name),
-      company: String(body.company),
-      role: String(body.role),
-      body: String(body.body),
-      rating,
-      visible: body.visible !== false,
+      client_name: f.client_name!,
+      company: f.company!,
+      role: f.role!,
+      body: f.body!,
+      rating: f.rating!,
+      visible: f.visible ?? true,
     })
     .returning()
 

@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { testimonials } from '@/drizzle/schema'
 import { requireAuth } from '@/lib/session'
 import { eq } from 'drizzle-orm'
+import { pickTestimonialFields } from '../validate'
 
 export const runtime = 'nodejs'
 
@@ -25,11 +26,16 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const body = await req.json().catch(() => null)
   if (!body) return NextResponse.json({ error: 'Bad request' }, { status: 400 })
 
-  const { id: _id, created_at: _ca, ...patch } = body
+  // Whitelist + type-check; id, created_at and unknown keys are dropped.
+  const picked = pickTestimonialFields(body, false)
+  if ('error' in picked) return NextResponse.json({ error: picked.error }, { status: 400 })
+  if (Object.keys(picked.fields).length === 0) {
+    return NextResponse.json({ error: 'Nothing to update' }, { status: 400 })
+  }
 
   const [row] = await db
     .update(testimonials)
-    .set(patch)
+    .set(picked.fields)
     .where(eq(testimonials.id, id))
     .returning()
 

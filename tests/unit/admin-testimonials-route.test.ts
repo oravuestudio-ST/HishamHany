@@ -64,6 +64,14 @@ describe('POST /api/admin/testimonials', () => {
     expect(res.status).toBe(400)
   })
 
+  it.each(['client_name', 'company', 'role', 'body'])('rejects a missing %s with 400 instead of storing "undefined"', async (field) => {
+    __setLoggedIn(true)
+    const { [field]: _omit, ...rest } = sample as Record<string, unknown>
+    const res = await POST(req(rest))
+    expect(res.status).toBe(400)
+    expect(__lastCall('values')).toBeUndefined()
+  })
+
   it('creates a valid testimonial and returns 201', async () => {
     __setLoggedIn(true)
     __queue([sample])
@@ -88,6 +96,22 @@ describe('PATCH /api/admin/testimonials/[id]', () => {
     expect(patch).not.toHaveProperty('id')
     expect(patch).not.toHaveProperty('created_at')
     expect(patch).toMatchObject({ body: 'Updated' })
+  })
+
+  it.each([{ rating: 99 }, { rating: 0 }, { visible: 'yes' }, { body: '' }, {}])(
+    'rejects an invalid patch %j with 400',
+    async (patch) => {
+      __setLoggedIn(true)
+      expect((await PATCH(req(patch), { params: { id: '3' } })).status).toBe(400)
+      expect(__lastCall('set')).toBeUndefined()
+    },
+  )
+
+  it('accepts a visibility toggle on its own', async () => {
+    __setLoggedIn(true)
+    __queue([sample])
+    expect((await PATCH(req({ visible: false }), { params: { id: '3' } })).status).toBe(200)
+    expect(__lastCall('set')?.[0]).toEqual({ visible: false })
   })
 
   it('returns 404 when the row is absent', async () => {

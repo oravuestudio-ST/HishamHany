@@ -60,6 +60,14 @@ describe('POST /api/admin/auth/login', () => {
     expect(__session.save).toHaveBeenCalledOnce()
   })
 
+  it('rejects the bcrypt hash itself submitted as the password', async () => {
+    const hash = bcrypt.hashSync('hunter2', 8)
+    vi.stubEnv('ADMIN_PASSWORD', hash)
+    const res = await login(loginReq({ password: hash }))
+    expect(res.status).toBe(401)
+    expect(__session.save).not.toHaveBeenCalled()
+  })
+
   it('rate-limits after 5 attempts from the same IP', async () => {
     const ip = 'ip-login-rl'
     for (let i = 0; i < 5; i++) {
@@ -72,10 +80,11 @@ describe('POST /api/admin/auth/login', () => {
 })
 
 describe('POST /api/admin/auth/logout', () => {
-  it('destroys the session', async () => {
+  it('destroys the session and redirects to the login page', async () => {
     __session.isLoggedIn = true
-    const res = await logout()
-    expect(res.status).toBe(200)
+    const res = await logout(new Request('http://localhost/api/admin/auth/logout', { method: 'POST' }) as never)
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe('http://localhost/admin/login')
     expect(__session.destroy).toHaveBeenCalledOnce()
     expect(__session.isLoggedIn).toBe(false)
   })

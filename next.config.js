@@ -44,9 +44,10 @@ const nextConfig = {
     }))
   },
   images: {
-    // AVIF first: ~20-30% smaller than WebP for the photographs that make up
-    // most of the home page's weight (encoded once, then cached).
-    formats: ['image/avif', 'image/webp'],
+    // WebP only. AVIF is off: Next 14.x has an unpatched RCE in the image
+    // optimizer's AVIF path (GHSA-2xp9-vwfh-vxw4). Re-add 'image/avif' first
+    // in this list after upgrading to Next 16.
+    formats: ['image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
